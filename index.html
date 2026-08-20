@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D Liz Confeitaria — Doces Artesanais</title>
+  <link rel="icon" type="image/png" href="mascot.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== LOGIN MODAL ===== -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <h2>Área Restrita</h2>
+      <p class="login-sub">Acesso exclusivo para administradores</p>
+      <div class="login-error" id="loginError">Usuário ou senha incorretos</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUser">Usuário</label>
+          <input class="form-input" type="text" id="loginUser" placeholder="Digite seu usuário" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPass">Senha</label>
+          <input class="form-input" type="password" id="loginPass" placeholder="Digite sua senha" required autocomplete="current-password">
+        </div>
+        <button class="btn-login" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo" data-view="catalog">
+        <img src="mascot.png" alt="D Liz Mascote" class="logo-img">
+        <div class="logo-text">
+          D Liz
+          <span class="sub">confeitaria</span>
+        </div>
+      </a>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="catalog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Catálogo</span>
+        </button>
+        <button class="nav-btn" data-view="cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Carrinho</span>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- ===== CATALOG VIEW ===== -->
+    <section class="view active" id="viewCatalog">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-badge">★ Feito à mão com muito amor</div>
+          <h1>Doces que fazem você <em>sorrir</em></h1>
+          <p>Cada doce é preparado artesanalmente com ingredientes selecionados e aquele toque especial que só a D Liz tem. Peça agora e surpreenda-se.</p>
+        </div>
+        <div class="hero-mascot">
+        </div>
+      </div>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Nosso <span>Cardápio</span></h2>
+          <p class="section-subtitle">Escolha suas delícias favoritas</p>
+        </div>
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- ===== CART VIEW ===== -->
+    <section class="view" id="viewCart">
+      <div class="section-header" style="margin-top:32px">
+        <div>
+          <h2 class="section-title">Seu <span>Carrinho</span></h2>
+          <p class="section-subtitle" id="cartSubtitle">Revise seus itens antes de finalizar</p>
+        </div>
+      </div>
+      <div id="cartContent"></div>
+    </section>
+
+    <!-- ===== CHECKOUT VIEW ===== -->
+    <section class="view" id="viewCheckout">
+      <div class="section-header" style="margin-top:32px">
+        <div>
+          <h2 class="section-title">Finalizar <span>Pedido</span></h2>
+          <p class="section-subtitle">Preencha os dados para enviar seu pedido</p>
+        </div>
+      </div>
+      <div class="checkout-layout">
+        <div class="form-card">
+          <h3>Dados de Entrega</h3>
+          <form id="checkoutForm">
+            <div class="form-group">
+              <label class="form-label" for="clientName">Nome Completo</label>
+              <input class="form-input" type="text" id="clientName" placeholder="Ex: João da Silva" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="clientPhone">Telefone / WhatsApp</label>
+                <input class="form-input" type="tel" id="clientPhone" placeholder="(31) 99999-9999" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deliveryDate">Data de Entrega</label>
+                <input class="form-input" type="date" id="deliveryDate" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="deliveryTime">Horário de Entrega</label>
+              <input class="form-input" type="time" id="deliveryTime" value="14:00" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Forma de Pagamento</label>
+              <div class="payment-pills" id="paymentPills">
+                <button type="button" class="pay-pill active" data-pay="Pix">Pix</button>
+                <button type="button" class="pay-pill" data-pay="Dinheiro">Dinheiro</button>
+                <button type="button" class="pay-pill" data-pay="Cartão">Cartão</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="clientNotes">Observações</label>
+              <textarea class="form-input" id="clientNotes" placeholder="Informações adicionais sobre o pedido, alergias, preferências..." rows="3"></textarea>
+            </div>
+          </form>
+        </div>
+        <div>
+          <div class="cart-summary">
+            <h3>Resumo do Pedido</h3>
+            <div id="checkoutSummary"></div>
+            <button class="btn-whatsapp" id="btnWhatsApp" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Enviar Pedido pelo WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ADMIN VIEW ===== -->
+    <section class="view" id="viewAdmin">
+      <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+          <div class="sidebar-header">
+            <h3>Painel Admin</h3>
+            <p>D Liz Confeitaria</p>
+          </div>
+          <nav class="sidebar-nav">
+            <button class="sidebar-btn active" data-sub="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Dashboard
+            </button>
+            <button class="sidebar-btn" data-sub="orders">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Pedidos
+            </button>
+            <button class="sidebar-btn" data-sub="products">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              Produtos
+            </button>
+            <button class="sidebar-btn" data-sub="customers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Clientes
+            </button>
+            <button class="sidebar-btn" data-sub="reports">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Relatórios
+            </button>
+          </nav>
+          <div class="sidebar-footer">
+            <button class="btn-logout" id="btnLogout">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sair do Painel
+            </button>
+          </div>
+        </aside>
+
+        <div class="admin-content">
+          <!-- Dashboard Sub -->
+          <div class="admin-sub active" id="subDashboard">
+            <h3 class="admin-sub-title">📊 Dashboard</h3>
+            <div class="dash-stats" id="dashStats"></div>
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h4>Pedidos por Dia (últimos 7 dias)</h4>
+                <canvas id="chartOrdersDay"></canvas>
+              </div>
+              <div class="chart-card">
+                <h4>Produtos Mais Vendidos</h4>
+                <canvas id="chartTopProducts"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders Sub -->
+          <div class="admin-sub" id="subOrders">
+            <h3 class="admin-sub-title">📦 Gerenciar Pedidos</h3>
+            <div class="filters-row">
+              <input type="text" class="filter-input" id="searchOrder" placeholder="Buscar por nome do cliente...">
+              <select class="filter-input" id="filterStatus">
+                <option value="">Todos os status</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Em Produção">Em Produção</option>
+                <option value="Pronto">Pronto</option>
+                <option value="Entregue">Entregue</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div id="ordersTableWrap"></div>
+          </div>
+
+          <!-- Products Sub -->
+          <div class="admin-sub" id="subProducts">
+            <h3 class="admin-sub-title">🍬 Gerenciar Produtos</h3>
+            <div class="filters-row">
+              <input type="text" class="filter-input" id="searchProduct" placeholder="Buscar produto...">
+              <button class="btn-sm primary" onclick="openProductModal()">+ Novo Produto</button>
+            </div>
+            <div id="productsTableWrap"></div>
+          </div>
+
+          <!-- Customers Sub -->
+          <div class="admin-sub" id="subCustomers">
+            <h3 class="admin-sub-title">👥 Clientes</h3>
+            <div id="customersList"></div>
+          </div>
+
+          <!-- Reports Sub -->
+          <div class="admin-sub" id="subReports">
+            <h3 class="admin-sub-title">📈 Relatórios</h3>
+            <div class="report-grid" id="reportRevenue"></div>
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h4>Faturamento por Dia (últimos 7 dias)</h4>
+                <canvas id="chartRevenue"></canvas>
+              </div>
+              <div class="chart-card">
+                <h4>Ranking de Produtos</h4>
+                <canvas id="chartRanking"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MOBILE FAB ===== -->
+  <button class="cart-fab" id="cartFab" data-view="cart">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <div class="fab-badge" id="fabBadge">0</div>
+  </button>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">★</div>
+    <span id="toastMsg">Item adicionado!</span>
+  </div>
+
+  <!-- ===== PRODUCT MODAL ===== -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-card">
+      <h3 id="productModalTitle">Novo Produto</h3>
+      <form id="productForm">
+        <input type="hidden" id="prodEditId">
+        <div class="form-group">
+          <label class="form-label" for="prodName">Nome</label>
+          <input class="form-input" type="text" id="prodName" required placeholder="Ex: Brigadeiro Gourmet">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prodPrice">Preço (R$)</label>
+            <input class="form-input" type="number" id="prodPrice" step="0.01" min="0" required placeholder="3.50">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prodCategory">Categoria</label>
+            <input class="form-input" type="text" id="prodCategory" required placeholder="Clássicos">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prodDesc">Descrição</label>
+          <textarea class="form-input" id="prodDesc" rows="2" placeholder="Descrição curta do produto..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prodEmoji">Emoji / Imagem</label>
+            <input class="form-input" type="text" id="prodEmoji" placeholder="🍫" maxlength="4">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prodTag">Tag (opcional)</label>
+            <input class="form-input" type="text" id="prodTag" placeholder="Mais Vendido">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-sm outline" onclick="closeProductModal()">Cancelar</button>
+          <button type="submit" class="btn-sm primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== ORDER DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-card">
+      <h3 id="orderModalTitle">Detalhes do Pedido</h3>
+      <div id="orderModalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-sm outline" onclick="closeOrderModal()">Fechar</button>
+        <button type="button" class="btn-sm primary" id="btnSaveOrderEdit">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
